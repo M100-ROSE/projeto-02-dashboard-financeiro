@@ -1,0 +1,29 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - JWT_SECRET=${JWT_SECRET:-change-me}
+      - JWT_EXP_HORAS=${JWT_EXP_HORAS:-24}
+      - FINANCEIRO_DB_URL=${FINANCEIRO_DB_URL:-sqlite:///data/financeiro.db}
+      - FINANCEIRO_DATA_DIR=${FINANCEIRO_DATA_DIR:-backend/data}
+      - CORS_ORIGINS=${CORS_ORIGINS:-*}
+      - SEED_ON_START=${SEED_ON_START:-1}
+    volumes:
+      - backend_data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:
